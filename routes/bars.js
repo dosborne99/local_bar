@@ -1,26 +1,30 @@
 var express = require('express');
 var router = express.Router();
-var unirest = require('unirest');
 var config = require('../config');
 
-/* Passthrough for the Yelp endpoints */
-router.get('/', function(req, res, next) {
-    var url = "https://api.yelp.com/v3/businesses/search";
-    var city = req.query.city;
-    //var radius = req.query.radius;
-    var token = process.env.TOKEN;
-    var Request = unirest
-        .get(url)
-        .headers({'Authorization':'Bearer ' + token})
-        .query({
-            term:'bar',
-            location:city
-        });
+/* Passthrough for the Yelp business search endpoint */
+router.get('/', async function(req, res, next) {
+  var city = req.query.city;
+  if (!city) {
+    return res.status(400).json({ error: 'Please provide a city, e.g. /bars?city=Atlanta' });
+  }
+  if (!config.yelpApiKey) {
+    return res.status(500).json({ error: 'YELP_API_KEY is not set on the server' });
+  }
 
-    Request.end(function(response){
-        res.json(response.body);
+  var url = new URL('https://api.yelp.com/v3/businesses/search');
+  url.searchParams.set('term', 'bar');
+  url.searchParams.set('location', city);
+
+  try {
+    var response = await fetch(url, {
+      headers: { Authorization: 'Bearer ' + config.yelpApiKey, Accept: 'application/json' }
     });
-
+    var body = await response.json();
+    res.status(response.status).json(body);
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

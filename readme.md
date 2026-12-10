@@ -10,9 +10,9 @@ Clone this repository and run
 
 to install dependencies.
 
-Then set your Yelp API key and Yelp client secret in the config.js file and run
+Then set your Yelp API key as an environment variable and start the server (requires Node 18 or newer):
 
-`npm start`
+`YELP_API_KEY=your_key_here npm start`
 
 By default the server starts on port 3000.
 

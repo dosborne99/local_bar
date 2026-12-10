@@ -34,7 +34,7 @@ function setAddress(address) {
 
 $(function(){
 
-    var url = "https://hidden-dusk-85106.herokuapp.com/bars";
+    var url = "/bars";
 
     $("#theCity").submit(function(e){
         e.preventDefault();
